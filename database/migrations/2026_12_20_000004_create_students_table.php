@@ -1,0 +1,27 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('students', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('game_session_id')->nullable()->constrained('game_sessions')->nullOnDelete();
+            $table->string('session_code_input', 32)->nullable();
+            $table->string('name');
+            $table->string('grade', 16)->default('5');
+            $table->unsignedInteger('attendance_number');
+            $table->string('avatar', 32)->default('kancil');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('students');
+    }
+};

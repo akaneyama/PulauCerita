@@ -10,18 +10,29 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
+    {{-- Mobile Sidebar Overlay Backdrop --}}
+    <div id="sidebar-backdrop" class="fixed inset-0 z-40 hidden bg-slate-900/55 backdrop-blur-xs lg:hidden" aria-hidden="true"></div>
+
     <div class="flex min-h-screen">
-        {{-- Grouped Modern Sidebar --}}
-        <aside class="hidden w-64 shrink-0 flex-col bg-slate-900 text-slate-100 lg:flex border-r border-slate-800">
-            {{-- Brand --}}
-            <div class="flex items-center gap-3 border-b border-slate-800/80 px-5 py-5">
-                <div class="badge-3d flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shrink-0">
-                    <i class="ph-duotone ph-map-trifold text-2xl"></i>
+        {{-- Unified Sidebar (Slide-over Drawer on Mobile, Static on Desktop) --}}
+        <aside id="admin-sidebar"
+            class="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] -translate-x-full flex-col border-r border-slate-800 bg-slate-900 text-slate-100 shadow-2xl transition-transform duration-200 ease-out lg:static lg:z-auto lg:w-64 lg:translate-x-0 lg:shadow-none">
+            {{-- Brand + Mobile Close Button --}}
+            <div class="flex items-center justify-between gap-2 border-b border-slate-800/80 px-5 py-4">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="badge-3d flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shrink-0">
+                        <i class="ph-duotone ph-map-trifold text-2xl"></i>
+                    </div>
+                    <div class="leading-tight min-w-0">
+                        <div class="font-display text-lg font-bold text-white truncate">Pulau Cerita</div>
+                        <div class="mt-0.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">Panel Guru PGSD</div>
+                    </div>
                 </div>
-                <div class="leading-tight">
-                    <div class="font-display text-lg font-bold text-white">Pulau Cerita</div>
-                    <!-- <div class="mt-0.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">Panel Guru PGSD</div> gausah ya -->
-                </div>
+                <button type="button" id="close-sidebar-btn"
+                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition cursor-pointer lg:hidden"
+                    aria-label="Tutup menu sidebar">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
             </div>
 
             {{-- Grouped Navigation --}}
@@ -101,16 +112,22 @@
             </nav>
 
             {{-- Footer Actions --}}
-            <div class="border-t border-slate-800/80 p-3 space-y-1.5">
-                <div class="px-2 pb-1 text-[10px] font-extrabold uppercase tracking-widest text-slate-500">Akses Cepat</div>
+            <div class="border-t border-slate-800/80 p-3 space-y-2">
+                <div class="flex items-center gap-2.5 rounded-xl bg-slate-800/70 px-3 py-2 text-xs font-bold text-slate-200 lg:hidden">
+                    <i class="ph-duotone ph-chalkboard-teacher text-lg text-emerald-400 shrink-0"></i>
+                    <span class="truncate">{{ auth()->user()->name ?? 'Admin' }}</span>
+                </div>
+
+                <div class="px-2 pt-0.5 text-[10px] font-extrabold uppercase tracking-widest text-slate-500">Akses Cepat</div>
                 <a href="{{ route('game.landing') }}" target="_blank"
                     class="flex items-center justify-center gap-2 rounded-xl bg-slate-800 px-3 py-2.5 text-xs font-extrabold text-sky-300 hover:bg-slate-700 transition">
                     <i class="ph-duotone ph-game-controller text-lg"></i> Buka Halaman Game
                 </a>
-                <form action="{{ route('admin.logout') }}" method="POST">
+                <form action="{{ route('admin.logout') }}" method="POST"
+                    onsubmit="return confirm('Yakin ingin keluar dari dashboard admin?')">
                     @csrf
                     <button type="submit"
-                        class="w-full flex items-center justify-center gap-2 rounded-xl bg-rose-500/15 px-3 py-2.5 text-xs font-extrabold text-rose-300 hover:bg-rose-600 hover:text-white transition cursor-pointer">
+                        class="w-full flex items-center justify-center gap-2 rounded-xl bg-rose-500/20 border border-rose-500/30 px-3 py-2.5 text-xs font-extrabold text-rose-200 hover:bg-rose-600 hover:border-rose-600 hover:text-white transition cursor-pointer">
                         <i class="ph-bold ph-sign-out text-base"></i> Keluar Admin
                     </button>
                 </form>
@@ -119,45 +136,47 @@
 
         {{-- Main Content Area --}}
         <div class="flex flex-1 flex-col min-w-0">
-            <header class="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-5 py-3.5 backdrop-blur-md">
-                <div>
-                    <h1 class="font-display text-xl font-bold text-slate-900 leading-tight">@yield('header', 'Dashboard')</h1>
-                    <p class="text-xs font-semibold text-slate-500">@yield('subheader', 'Kelola permainan petualangan literasi naratif')</p>
+            <header class="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 sm:px-5 py-3 backdrop-blur-md">
+                <div class="flex items-center gap-3 min-w-0">
+                    {{-- Mobile Hamburger Button --}}
+                    <button type="button" id="open-sidebar-btn"
+                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer lg:hidden"
+                        aria-label="Buka menu navigasi">
+                        <i class="ph-bold ph-list text-xl"></i>
+                    </button>
+
+                    <div class="min-w-0">
+                        <h1 class="font-display text-lg sm:text-xl font-bold text-slate-900 leading-tight truncate">@yield('header', 'Dashboard')</h1>
+                        <p class="hidden sm:block text-xs font-semibold text-slate-500 truncate">@yield('subheader', 'Kelola permainan petualangan literasi naratif')</p>
+                    </div>
                 </div>
-                <div class="flex items-center gap-2">
+
+                <div class="flex items-center gap-2 shrink-0">
                     <button type="button" id="open-guide-btn"
                         class="inline-flex items-center gap-1.5 rounded-xl bg-sky-50 border border-sky-200 px-3 py-2 text-xs font-extrabold text-sky-800 hover:bg-sky-100 transition cursor-pointer"
                         title="Lihat Panduan Penggunaan Guru">
                         <i class="ph-duotone ph-question text-lg text-sky-600"></i>
                         <span class="hidden sm:inline">Panduan</span>
                     </button>
+
                     <div class="hidden sm:flex items-center gap-2 rounded-xl bg-slate-100 border border-slate-200 px-3 py-2 text-xs font-extrabold text-slate-700">
                         <i class="ph-duotone ph-chalkboard-teacher text-lg text-emerald-600"></i>
                         <span>{{ auth()->user()->name ?? 'Admin' }}</span>
                     </div>
-                    <form action="{{ route('admin.logout') }}" method="POST" class="lg:hidden">
+
+                    <form action="{{ route('admin.logout') }}" method="POST" class="lg:hidden"
+                        onsubmit="return confirm('Yakin ingin keluar dari dashboard admin?')">
                         @csrf
-                        <button type="submit" class="inline-flex items-center gap-1 rounded-xl bg-rose-100 px-3 py-2 text-xs font-extrabold text-rose-700">
-                            <i class="ph-bold ph-sign-out"></i>
+                        <button type="submit"
+                            class="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-extrabold text-rose-700 hover:bg-rose-600 hover:border-rose-600 hover:text-white transition cursor-pointer">
+                            <i class="ph-bold ph-sign-out text-base"></i>
+                            <span>Keluar</span>
                         </button>
                     </form>
                 </div>
             </header>
 
-            {{-- Mobile Nav --}}
-            <nav class="flex gap-1.5 overflow-x-auto border-b border-slate-200 bg-white px-4 py-2 text-xs font-bold lg:hidden">
-                <a href="{{ route('admin.dashboard') }}" class="inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-3 py-1.5 {{ request()->routeIs('admin.dashboard') ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700' }}"><i class="ph-duotone ph-squares-four"></i> Dashboard</a>
-                <a href="{{ route('admin.maps.index') }}" class="inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-3 py-1.5 {{ request()->routeIs('admin.maps.*') ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700' }}"><i class="ph-duotone ph-island"></i> Peta</a>
-                <a href="{{ route('admin.materials.index') }}" class="inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-3 py-1.5 {{ request()->routeIs('admin.materials.*') ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700' }}"><i class="ph-duotone ph-books"></i> Materi</a>
-                <a href="{{ route('admin.stages.index') }}" class="inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-3 py-1.5 {{ request()->routeIs('admin.stages.*') ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700' }}"><i class="ph-duotone ph-flag-banner"></i> Stage</a>
-                <a href="{{ route('admin.questions.index') }}" class="inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-3 py-1.5 {{ request()->routeIs('admin.questions.*') ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700' }}"><i class="ph-duotone ph-note-pencil"></i> Soal</a>
-                <a href="{{ route('admin.sessions.index') }}" class="inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-3 py-1.5 {{ request()->routeIs('admin.sessions.*') ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700' }}"><i class="ph-duotone ph-key"></i> Sesi</a>
-                <a href="{{ route('admin.reports.index') }}" class="inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-3 py-1.5 {{ request()->routeIs('admin.reports.index') ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700' }}"><i class="ph-duotone ph-chart-line-up"></i> Nilai</a>
-                <a href="{{ route('admin.reports.item-analysis') }}" class="inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-3 py-1.5 {{ request()->routeIs('admin.reports.item-analysis') ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700' }}"><i class="ph-duotone ph-flask"></i> Butir</a>
-                <a href="{{ route('admin.settings.index') }}" class="inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-3 py-1.5 {{ request()->routeIs('admin.settings.*') ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700' }}"><i class="ph-duotone ph-gear"></i> Setelan</a>
-            </nav>
-
-            <main class="flex-1 p-5 lg:p-7 max-w-[1400px] w-full mx-auto">
+            <main class="flex-1 p-4 sm:p-5 lg:p-7 max-w-[1400px] w-full mx-auto">
                 @if(session('success'))
                     <div class="mb-5 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800">
                         <i class="ph-fill ph-check-circle text-xl text-emerald-600 shrink-0"></i>
@@ -193,8 +212,7 @@
                         <i class="ph-duotone ph-book-open-text text-2xl"></i>
                     </span>
                     <div>
-                        <!-- tanpa guru -->
-                        <h3 class="font-display text-lg font-bold text-slate-900">Panduan Cepat</h3> 
+                        <h3 class="font-display text-lg font-bold text-slate-900">Panduan Cepat Guru</h3>
                         <p class="text-xs font-semibold text-slate-500">3 langkah mudah mengelola Pulau Cerita</p>
                     </div>
                 </div>
@@ -231,22 +249,57 @@
 
     <script>
     document.addEventListener('DOMContentLoaded', () => {
-        const modal = document.getElementById('guide-modal');
-        const openBtn = document.getElementById('open-guide-btn');
-        const closeBtn = document.getElementById('close-guide-btn');
-        if (!modal || !openBtn || !closeBtn) return;
+        // Mobile Sidebar Drawer
+        const sidebar = document.getElementById('admin-sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        const openSidebarBtn = document.getElementById('open-sidebar-btn');
+        const closeSidebarBtn = document.getElementById('close-sidebar-btn');
 
-        function close() {
+        function openSidebar() {
+            sidebar.classList.remove('-translate-x-full');
+            backdrop.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeSidebar() {
+            sidebar.classList.add('-translate-x-full');
+            backdrop.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        if (openSidebarBtn) openSidebarBtn.addEventListener('click', openSidebar);
+        if (closeSidebarBtn) closeSidebarBtn.addEventListener('click', closeSidebar);
+        if (backdrop) backdrop.addEventListener('click', closeSidebar);
+
+        // Teacher Guide Modal
+        const modal = document.getElementById('guide-modal');
+        const openGuideBtn = document.getElementById('open-guide-btn');
+        const closeGuideBtn = document.getElementById('close-guide-btn');
+
+        function closeGuide() {
+            if (!modal) return;
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
-        openBtn.addEventListener('click', () => {
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        });
-        closeBtn.addEventListener('click', close);
-        modal.addEventListener('click', (e) => {
-            if (e.target === modal) close();
+
+        if (openGuideBtn && modal) {
+            openGuideBtn.addEventListener('click', () => {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            });
+        }
+        if (closeGuideBtn) closeGuideBtn.addEventListener('click', closeGuide);
+        if (modal) {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeGuide();
+            });
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeSidebar();
+                closeGuide();
+            }
         });
     });
     </script>

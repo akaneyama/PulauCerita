@@ -110,10 +110,10 @@
                     </span>
                     <div>
                         <h2 class="font-display text-2xl font-bold text-slate-900 leading-tight">Pilih Mode &amp; Mulai Main</h2>
-                        <p class="text-xs font-bold text-slate-500 flex items-center gap-1 mt-0.5">
+                        <!-- <p class="text-xs font-bold text-slate-500 flex items-center gap-1 mt-0.5"> gausah
                             <i class="ph-fill ph-lightning text-amber-500"></i>
                             Tanpa password — langsung berpetualang!
-                        </p>
+                        </p> -->
                     </div>
                 </div>
 
@@ -255,7 +255,7 @@
                             <div class="relative">
                                 <i class="ph-duotone ph-user absolute left-3.5 top-1/2 -translate-y-1/2 text-xl text-emerald-600"></i>
                                 <input type="text" id="name" name="name" value="{{ old('name') }}" required
-                                    placeholder="Contoh: Daffa"
+                                    placeholder="Masukkan Nama Anda"
                                     class="w-full rounded-2xl border-2 border-slate-200 bg-slate-50 pl-11 pr-4 py-3 text-base font-bold text-slate-800 outline-none focus:border-emerald-500 focus:bg-white transition">
                             </div>
                         </div>
@@ -265,7 +265,7 @@
                             <div class="relative">
                                 <i class="ph-duotone ph-users absolute left-3.5 top-1/2 -translate-y-1/2 text-xl text-amber-600"></i>
                                 <input type="text" id="partner_name" name="partner_name" value="{{ old('partner_name') }}"
-                                    placeholder="Contoh: Reza (tampil: Daffa dan Reza)"
+                                    placeholder="Masukkan Nama anda dan Temman"
                                     class="w-full rounded-2xl border-2 border-amber-300 bg-amber-50/70 pl-11 pr-4 py-3 text-base font-bold text-slate-800 outline-none focus:border-amber-500 focus:bg-white transition">
                             </div>
                         </div>

@@ -62,7 +62,11 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-3 gap-2 border-t border-slate-100 pt-3">
+                    <div class="grid grid-cols-2 gap-2 border-t border-slate-100 pt-3">
+                        <a href="{{ route('admin.sessions.monitor', $s) }}"
+                            class="inline-flex items-center justify-center gap-1 rounded-xl bg-emerald-600 px-2.5 py-2 text-xs font-extrabold text-white">
+                            <i class="ph-bold ph-broadcast"></i> Monitor Live
+                        </a>
                         <a href="{{ route('admin.reports.index', ['session_id' => $s->id]) }}"
                             class="inline-flex items-center justify-center gap-1 rounded-xl bg-sky-100 px-2.5 py-2 text-xs font-extrabold text-sky-800">
                             <i class="ph-bold ph-chart-line-up"></i> Rekap
@@ -70,7 +74,7 @@
                         <form action="{{ route('admin.sessions.toggle', $s) }}" method="POST">
                             @csrf @method('PATCH')
                             <button type="submit" class="w-full inline-flex items-center justify-center gap-1 rounded-xl bg-amber-100 px-2.5 py-2 text-xs font-extrabold text-amber-800 cursor-pointer">
-                                <i class="ph-bold ph-power"></i> {{ $s->is_active ? 'Off' : 'On' }}
+                                <i class="ph-bold ph-power"></i> {{ $s->is_active ? 'Matikan' : 'Aktifkan' }}
                             </button>
                         </form>
                         <form action="{{ route('admin.sessions.destroy', $s) }}" method="POST"
@@ -121,6 +125,10 @@
                                     </span>
                                 </td>
                                 <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
+                                    <a href="{{ route('admin.sessions.monitor', $s) }}"
+                                        class="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-extrabold text-white hover:bg-emerald-700">
+                                        <i class="ph-bold ph-broadcast"></i> Monitor Live
+                                    </a>
                                     <a href="{{ route('admin.reports.index', ['session_id' => $s->id]) }}"
                                         class="inline-flex items-center gap-1 rounded-lg bg-sky-100 px-2.5 py-1 text-xs font-extrabold text-sky-800 hover:bg-sky-200">
                                         <i class="ph-bold ph-chart-line-up"></i> Rekap

@@ -338,7 +338,7 @@
                     <span class="badge-3d flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white">
                         <i class="ph-fill ph-crown text-xl"></i>
                     </span>
-                    Papan Juara Sementara
+                    Papan Juara Hari Ini
                 </h2>
                 <a href="{{ route('game.leaderboard') }}" data-sfx="click"
                     class="inline-flex items-center gap-1 rounded-xl bg-sky-100 px-3 py-1.5 text-xs font-extrabold text-sky-800 hover:bg-sky-200 transition">

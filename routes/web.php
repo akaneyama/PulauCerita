@@ -59,6 +59,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('/sessions', [SessionController::class, 'index'])->name('sessions.index');
         Route::post('/sessions', [SessionController::class, 'store'])->name('sessions.store');
+        Route::get('/sessions/{gameSession}/monitor', [SessionController::class, 'monitor'])->name('sessions.monitor');
+        Route::get('/sessions/{gameSession}/monitor/data', [SessionController::class, 'monitorData'])->name('sessions.monitor.data');
         Route::patch('/sessions/{gameSession}/toggle', [SessionController::class, 'toggle'])->name('sessions.toggle');
         Route::delete('/sessions/{gameSession}', [SessionController::class, 'destroy'])->name('sessions.destroy');
 

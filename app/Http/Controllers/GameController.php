@@ -32,7 +32,9 @@ class GameController extends Controller
         $settings = GameSetting::appSettings();
         $materials = Material::where('is_active', true)->withCount('activeStages')->orderByDesc('is_default')->latest()->get();
         $defaultMaterial = Material::defaultMaterial();
-        $topLeaderboard = $settings['show_leaderboard'] ? $this->buildLeaderboard(null, null, 5, $defaultMaterial?->id) : collect();
+        $topLeaderboard = $settings['show_leaderboard']
+            ? $this->buildLeaderboard(null, null, 5, $defaultMaterial?->id, 'today')
+            : collect();
 
         return view('game.landing', compact('avatars', 'activeMap', 'mapThemes', 'prolog', 'settings', 'materials', 'defaultMaterial', 'topLeaderboard'));
     }
@@ -442,15 +444,18 @@ class GameController extends Controller
         $stages = $this->activeStages($materialId);
         $stageId = $request->integer('stage_id') ?: null;
         $scope = $request->input('scope', $student?->game_session_id ? 'session' : 'all');
+        $period = in_array($request->input('period'), ['today', 'week', 'all'], true) ? $request->input('period') : 'today';
+        $mode = in_array($request->input('mode'), ['solo', 'group', 'online'], true) ? $request->input('mode') : null;
+        $grade = in_array($request->input('grade'), ['4', '5'], true) ? $request->input('grade') : null;
 
         $sessionId = ($scope === 'session' && $student?->game_session_id)
             ? $student->game_session_id
             : null;
 
-        $rankings = $this->buildLeaderboard($sessionId, $stageId, 100, $materialId);
+        $rankings = $this->buildLeaderboard($sessionId, $stageId, 100, $materialId, $period, $mode, $grade);
         $myRank = $student ? ($rankings->first(fn ($r) => $r['student']->id === $student->id)['rank'] ?? null) : null;
 
-        return view('game.leaderboard', compact('student', 'stages', 'stageId', 'scope', 'rankings', 'myRank', 'materials', 'materialId'));
+        return view('game.leaderboard', compact('student', 'stages', 'stageId', 'scope', 'period', 'mode', 'grade', 'rankings', 'myRank', 'materials', 'materialId'));
     }
 
     public function leaderboardData(Request $request): JsonResponse
@@ -459,12 +464,15 @@ class GameController extends Controller
         $materialId = $request->integer('material_id') ?: ($student?->material_id ?: Material::defaultMaterial()?->id);
         $stageId = $request->integer('stage_id') ?: null;
         $scope = $request->input('scope', $student?->game_session_id ? 'session' : 'all');
+        $period = in_array($request->input('period'), ['today', 'week', 'all'], true) ? $request->input('period') : 'today';
+        $mode = in_array($request->input('mode'), ['solo', 'group', 'online'], true) ? $request->input('mode') : null;
+        $grade = in_array($request->input('grade'), ['4', '5'], true) ? $request->input('grade') : null;
 
         $sessionId = ($scope === 'session' && $student?->game_session_id)
             ? $student->game_session_id
             : null;
 
-        $rankings = $this->buildLeaderboard($sessionId, $stageId, 100, $materialId)
+        $rankings = $this->buildLeaderboard($sessionId, $stageId, 100, $materialId, $period, $mode, $grade)
             ->map(fn ($r) => [
                 'rank' => $r['rank'],
                 'student_id' => $r['student']->id,
@@ -534,15 +542,26 @@ class GameController extends Controller
      * 1) Highest Score (AVG best score across stages, or best score for selected stage)
      * 2) Fastest Total Duration (tie-breaker!)
      */
-    private function buildLeaderboard(?int $sessionId, ?int $stageId, int $limit = 50, ?int $materialId = null): Collection
-    {
+    private function buildLeaderboard(
+        ?int $sessionId,
+        ?int $stageId,
+        int $limit = 50,
+        ?int $materialId = null,
+        string $period = 'all',
+        ?string $mode = null,
+        ?string $grade = null
+    ): Collection {
         $students = Student::with([
             'gameSession',
             'attempts' => fn ($q) => $q->whereNotNull('completed_at')
-                ->when($stageId, fn ($qq) => $qq->where('stage_id', $stageId)),
+                ->when($stageId, fn ($qq) => $qq->where('stage_id', $stageId))
+                ->when($period === 'today', fn ($qq) => $qq->whereDate('completed_at', today()))
+                ->when($period === 'week', fn ($qq) => $qq->where('completed_at', '>=', now()->startOfWeek())),
         ])
             ->when($materialId, fn ($q) => $q->where('material_id', $materialId))
             ->when($sessionId, fn ($q) => $q->where('game_session_id', $sessionId))
+            ->when($mode, fn ($q) => $q->where('play_mode', $mode))
+            ->when($grade, fn ($q) => $q->where('grade', $grade))
             ->get();
 
         $rows = $students->map(function (Student $s) use ($stageId) {

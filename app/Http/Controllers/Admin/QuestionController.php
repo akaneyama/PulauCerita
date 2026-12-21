@@ -37,7 +37,7 @@ class QuestionController extends Controller
                     ->orWhere('narrative_text', 'like', "%{$search}%");
             }))
             ->latest()
-            ->paginate(12)
+            ->paginate(10)
             ->withQueryString();
 
         return view('admin.questions.index', compact('questions', 'stages', 'stageId', 'status', 'search', 'materials', 'materialId'));

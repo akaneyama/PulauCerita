@@ -16,7 +16,7 @@
     <div class="flex min-h-screen">
         {{-- Unified Sidebar (Slide-over Drawer on Mobile, Static on Desktop) --}}
         <aside id="admin-sidebar"
-            class="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] -translate-x-full flex-col border-r border-slate-800 bg-slate-900 text-slate-100 shadow-2xl transition-transform duration-200 ease-out lg:static lg:z-auto lg:w-64 lg:translate-x-0 lg:shadow-none">
+            class="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] -translate-x-full flex-col border-r border-slate-800 bg-slate-900 text-slate-100 shadow-2xl transition-transform duration-200 ease-out lg:sticky lg:top-0 lg:h-screen lg:z-auto lg:w-64 lg:translate-x-0 lg:shadow-none">
             {{-- Brand + Mobile Close Button --}}
             <div class="flex items-center justify-between gap-2 border-b border-slate-800/80 px-5 py-4">
                 <div class="flex items-center gap-3 min-w-0">
@@ -25,7 +25,7 @@
                     </div>
                     <div class="leading-tight min-w-0">
                         <div class="font-display text-lg font-bold text-white truncate">Pulau Cerita</div>
-                        <div class="mt-0.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">Panel Guru PGSD</div>
+                        <!-- <div class="mt-0.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">Panel Guru PGSD</div> gausah ya-->
                     </div>
                 </div>
                 <button type="button" id="close-sidebar-btn"
@@ -106,6 +106,16 @@
                             class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition {{ request()->routeIs('admin.settings.*') ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
                             <i class="ph-duotone ph-gear text-xl shrink-0"></i>
                             <span>Pengaturan</span>
+                        </a>
+                        <a href="{{ route('admin.users.index') }}"
+                            class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition {{ request()->routeIs('admin.users.*') ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                            <i class="ph-duotone ph-users-four text-xl shrink-0"></i>
+                            <span>Kelola Admin</span>
+                        </a>
+                        <a href="{{ route('admin.logs.index') }}"
+                            class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition {{ request()->routeIs('admin.logs.*') ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                            <i class="ph-duotone ph-clock-counter-clockwise text-xl shrink-0"></i>
+                            <span>Log Aktivitas</span>
                         </a>
                     </div>
                 </div>

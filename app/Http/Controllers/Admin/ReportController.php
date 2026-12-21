@@ -39,9 +39,9 @@ class ReportController extends Controller
                 $sub->where('name', 'like', "%{$search}%")
                     ->orWhere('partner_name', 'like', "%{$search}%");
             }))
-            ->latest()
-            ->paginate(20)
-            ->withQueryString();
+        ->latest()
+        ->paginate(15)
+        ->withQueryString();
 
         return view('admin.reports.index', compact('students', 'sessions', 'stages', 'sessionId', 'grade', 'mode', 'search', 'materials', 'materialId'));
     }
@@ -63,7 +63,7 @@ class ReportController extends Controller
         $stages = Stage::orderBy('order_number')->get();
         $stageId = $request->integer('stage_id') ?: null;
 
-        $rows = AttemptAnswer::selectRaw('question_id, COUNT(*) as total_answered, SUM(CASE WHEN is_correct = 1 THEN 1 ELSE 0 END) as correct_count')
+        $allRows = AttemptAnswer::selectRaw('question_id, COUNT(*) as total_answered, SUM(CASE WHEN is_correct = 1 THEN 1 ELSE 0 END) as correct_count')
             ->when($stageId, fn ($q) => $q->whereHas('question', fn ($qq) => $qq->where('stage_id', $stageId)))
             ->groupBy('question_id')
             ->with('question.stage')
@@ -79,7 +79,18 @@ class ReportController extends Controller
                 };
                 return $row;
             })
-            ->sortBy('accuracy');
+            ->sortBy('accuracy')
+            ->values();
+
+        $perPage = 10;
+        $page = max(1, (int) $request->input('page', 1));
+        $rows = new \Illuminate\Pagination\LengthAwarePaginator(
+            $allRows->forPage($page, $perPage)->values(),
+            $allRows->count(),
+            $perPage,
+            $page,
+            ['path' => $request->url(), 'query' => $request->query()]
+        );
 
         return view('admin.reports.item-analysis', compact('rows', 'stages', 'stageId'));
     }

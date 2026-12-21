@@ -119,5 +119,7 @@
             </div>
         @endforelse
     </div>
+
+    <div>{{ $materials->links() }}</div>
 </div>
 @endsection

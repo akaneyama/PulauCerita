@@ -24,7 +24,8 @@ class StageController extends Controller
             ->withCount(['attempts' => fn ($q) => $q->whereNotNull('completed_at')])
             ->when($materialId, fn ($q) => $q->where('material_id', $materialId))
             ->orderBy('order_number')
-            ->get();
+            ->paginate(10)
+            ->withQueryString();
 
         return view('admin.stages.index', compact('stages', 'materials', 'materialId'));
     }

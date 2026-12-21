@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\AttemptAnswer;
 use App\Models\GameSession;
 use App\Models\GameSetting;
@@ -395,6 +396,13 @@ class GameController extends Controller
             'score' => $score,
             'stars' => $stars,
         ]);
+
+        ActivityLog::record(
+            'student',
+            'Selesai Kuis Stage',
+            "{$student->display_name} (Kls {$student->grade}, {$student->mode_label}) menyelesaikan {$stage->location_name} — Skor {$score} ({$stars} bintang, {$durationSeconds} detik).",
+            $student->display_name
+        );
 
         session()->forget('active_quiz');
 

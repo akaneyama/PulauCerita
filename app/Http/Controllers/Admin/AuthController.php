@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\GameSetting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -34,6 +35,7 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
+            ActivityLog::record('auth', 'Login Admin', 'Berhasil masuk ke Dashboard Admin.');
             return redirect()->intended(route('admin.dashboard'));
         }
 
@@ -44,6 +46,7 @@ class AuthController extends Controller
 
     public function logout(Request $request): RedirectResponse
     {
+        ActivityLog::record('auth', 'Logout Admin', 'Keluar dari Dashboard Admin.');
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

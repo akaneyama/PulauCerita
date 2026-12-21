@@ -39,7 +39,58 @@
     </div>
 
     <div class="lg:col-span-8">
-        <div class="rounded-2xl bg-white shadow-sm border border-slate-200 overflow-hidden">
+        {{-- Mobile Card List --}}
+        <div class="grid gap-3 md:hidden">
+            @forelse($sessions as $s)
+                <div class="rounded-2xl bg-white p-4 shadow-sm border border-slate-200 space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="rounded-lg bg-sky-100 px-2.5 py-1 font-mono text-xs font-extrabold text-sky-900">{{ $s->code }}</span>
+                                <span class="rounded-full px-2.5 py-0.5 text-[10px] font-extrabold {{ $s->is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600' }}">
+                                    {{ $s->is_active ? 'Aktif' : 'Nonaktif' }}
+                                </span>
+                            </div>
+                            <div class="mt-1.5 font-bold text-slate-900">{{ $s->name }}</div>
+                            @if($s->description)
+                                <div class="text-xs font-semibold text-slate-500">{{ $s->description }}</div>
+                            @endif
+                        </div>
+                        <div class="shrink-0 rounded-xl bg-slate-50 border border-slate-100 px-2.5 py-1 text-center">
+                            <div class="text-[9px] font-extrabold uppercase text-slate-400">Siswa</div>
+                            <div class="font-display text-base font-bold text-slate-800">{{ $s->students_count }}</div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 border-t border-slate-100 pt-3">
+                        <a href="{{ route('admin.reports.index', ['session_id' => $s->id]) }}"
+                            class="inline-flex items-center justify-center gap-1 rounded-xl bg-sky-100 px-2.5 py-2 text-xs font-extrabold text-sky-800">
+                            <i class="ph-bold ph-chart-line-up"></i> Rekap
+                        </a>
+                        <form action="{{ route('admin.sessions.toggle', $s) }}" method="POST">
+                            @csrf @method('PATCH')
+                            <button type="submit" class="w-full inline-flex items-center justify-center gap-1 rounded-xl bg-amber-100 px-2.5 py-2 text-xs font-extrabold text-amber-800 cursor-pointer">
+                                <i class="ph-bold ph-power"></i> {{ $s->is_active ? 'Off' : 'On' }}
+                            </button>
+                        </form>
+                        <form action="{{ route('admin.sessions.destroy', $s) }}" method="POST"
+                            onsubmit="return confirm('Hapus sesi ini? Data siswa tetap tersimpan sebagai Umum.')">
+                            @csrf @method('DELETE')
+                            <button type="submit" class="w-full inline-flex items-center justify-center gap-1 rounded-xl bg-rose-100 px-2.5 py-2 text-xs font-extrabold text-rose-700 cursor-pointer">
+                                <i class="ph-bold ph-trash"></i> Hapus
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            @empty
+                <div class="rounded-2xl bg-white p-8 text-center border border-slate-200 text-sm font-bold text-slate-400">
+                    Belum ada sesi online.
+                </div>
+            @endforelse
+        </div>
+
+        {{-- Desktop Table --}}
+        <div class="hidden md:block rounded-2xl bg-white shadow-sm border border-slate-200 overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm">
                     <thead class="bg-slate-50 text-xs font-extrabold uppercase text-slate-500">
@@ -100,6 +151,8 @@
                 </table>
             </div>
         </div>
+
+        <div class="mt-4">{{ $sessions->links() }}</div>
     </div>
 </div>
 @endsection

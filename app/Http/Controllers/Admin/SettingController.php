@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\GameSetting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -57,6 +58,8 @@ class SettingController extends Controller
         foreach ($toggles as $key) {
             GameSetting::setValue($key, $request->boolean($key) ? '1' : '0');
         }
+
+        ActivityLog::record('setting', 'Perbarui Pengaturan', 'Mengubah pengaturan game (nama, mode main, suara, fitur siswa, atau aturan kuis).');
 
         return redirect()->route('admin.settings.index')
             ->with('success', 'Pengaturan game berhasil disimpan dan langsung berlaku untuk siswa!');

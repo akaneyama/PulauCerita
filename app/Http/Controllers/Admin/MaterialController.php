@@ -19,7 +19,8 @@ class MaterialController extends Controller
         $materials = Material::withCount(['stages', 'students'])
             ->orderByDesc('is_default')
             ->latest()
-            ->get();
+            ->paginate(10)
+            ->withQueryString();
 
         return view('admin.materials.index', compact('materials'));
     }

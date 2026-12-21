@@ -47,7 +47,7 @@
                 <div class="relative">
                     <i class="ph-duotone ph-envelope-simple absolute left-3.5 top-1/2 -translate-y-1/2 text-xl text-sky-600"></i>
                     <input type="email" id="email" name="email" value="{{ old('email') }}" required autofocus
-                        placeholder="admin@pulaucerita.test"
+                        placeholder="Masukkan Email"
                         class="w-full rounded-2xl border-2 border-slate-200 bg-slate-50 pl-11 pr-4 py-3 text-sm font-bold text-slate-800 outline-none focus:border-emerald-500 focus:bg-white transition">
                 </div>
             </div>
@@ -74,11 +74,7 @@
             </button>
         </form>
 
-        <div class="mt-6 flex items-center justify-center gap-1.5 rounded-2xl bg-sky-50 border border-sky-200 p-3 text-center text-[11px] font-bold text-sky-900">
-            <i class="ph-duotone ph-info text-base text-sky-600 shrink-0"></i>
-            <span>Default: <strong>admin@pulaucerita.test</strong> / <strong>password</strong></span>
-        </div>
-
+      
         <div class="mt-4 text-center">
             <a href="{{ route('game.landing') }}" class="inline-flex items-center gap-1.5 text-xs font-extrabold text-sky-700 hover:text-emerald-600 hover:underline transition">
                 <i class="ph-bold ph-arrow-left"></i>

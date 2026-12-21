@@ -97,5 +97,7 @@
             </div>
         @endforeach
     </div>
+
+    <div>{{ $stages->links() }}</div>
 </div>
 @endsection

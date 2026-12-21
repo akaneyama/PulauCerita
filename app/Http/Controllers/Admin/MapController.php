@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\GameSetting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -40,6 +41,8 @@ class MapController extends Controller
             ? GameSetting::getValue('custom_map_name', 'Peta Custom')
             : GameSetting::MAP_THEMES[$data['map_theme']]['name'];
 
+        ActivityLog::record('admin', 'Ganti Tema Peta', "Mengaktifkan tema peta: {$label}.");
+
         return redirect()->route('admin.maps.index')
             ->with('success', "Tema peta aktif berhasil diubah ke \"{$label}\"!");
     }
@@ -63,6 +66,8 @@ class MapController extends Controller
         GameSetting::setValue('custom_map_path', $path);
         GameSetting::setValue('custom_map_name', trim($data['custom_map_name']));
         GameSetting::setValue('active_map_theme', 'custom');
+
+        ActivityLog::record('admin', 'Ganti Tema Peta', "Mengaktifkan tema peta: {$label}.");
 
         return redirect()->route('admin.maps.index')
             ->with('success', 'Peta custom berhasil diunggah dan langsung diaktifkan!');
@@ -100,6 +105,8 @@ class MapController extends Controller
         } else {
             GameSetting::setValue('prolog_video_url', null);
         }
+
+        ActivityLog::record('admin', 'Ganti Tema Peta', "Mengaktifkan tema peta: {$label}.");
 
         return redirect()->route('admin.maps.index')
             ->with('success', 'Video Prolog Cerita Rakyat berhasil disimpan!');

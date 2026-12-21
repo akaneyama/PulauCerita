@@ -136,6 +136,7 @@
                 ['key' => 'shuffle_options', 'title' => 'Acak Urutan Opsi A–D', 'desc' => 'Posisi pilihan jawaban diacak pada tiap soal.', 'icon' => 'ph-arrows-down-up'],
                 ['key' => 'sequential_stages', 'title' => 'Stage Terbuka Berurutan', 'desc' => 'Jika mati, semua stage langsung bisa dibuka bebas.', 'icon' => 'ph-lock-key'],
                 ['key' => 'allow_student_pick_material', 'title' => 'Siswa Bebas Pilih Tema Materi', 'desc' => 'Jika mati, semua siswa otomatis masuk ke Tema Utama.', 'icon' => 'ph-books'],
+                ['key' => 'show_system_logs', 'title' => 'Tampilkan Log Sistem (Laravel Daily)', 'desc' => 'Jika mati, tab log error server disembunyikan dari halaman Log Aktivitas.', 'icon' => 'ph-terminal-window'],
             ] as $item)
                 <label class="flex items-start justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/50 p-4 cursor-pointer hover:border-violet-300 transition">
                     <div class="flex items-start gap-2.5">

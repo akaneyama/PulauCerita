@@ -53,6 +53,7 @@ class SettingController extends Controller
             'enable_certificate',
             'sequential_stages',
             'allow_student_pick_material',
+            'show_system_logs',
         ];
 
         foreach ($toggles as $key) {

@@ -121,6 +121,7 @@ class GameSetting extends Model
             'enable_certificate' => static::getValue('enable_certificate', '1') === '1',
             'sequential_stages' => static::getValue('sequential_stages', '1') === '1',
             'allow_student_pick_material' => static::getValue('allow_student_pick_material', '0') === '1',
+            'show_system_logs' => static::getValue('show_system_logs', '0') === '1',
         ];
     }
 }

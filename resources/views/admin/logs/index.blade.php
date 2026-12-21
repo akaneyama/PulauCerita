@@ -14,11 +14,13 @@
                 <i class="ph-duotone ph-clock-counter-clockwise text-base"></i>
                 Log Aktivitas ({{ $counts['all'] }})
             </a>
-            <a href="{{ route('admin.logs.index', ['tab' => 'system']) }}"
-                class="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold transition {{ $tab === 'system' ? 'bg-slate-900 text-white shadow' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50' }}">
-                <i class="ph-duotone ph-terminal-window text-base"></i>
-                Log Sistem (laravel.log)
-            </a>
+            @if($showSystemLogs)
+                <a href="{{ route('admin.logs.index', ['tab' => 'system']) }}"
+                    class="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold transition {{ $tab === 'system' ? 'bg-slate-900 text-white shadow' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50' }}">
+                    <i class="ph-duotone ph-terminal-window text-base"></i>
+                    Log Sistem (Daily)
+                </a>
+            @endif
         </div>
 
         @if($tab !== 'system' && $counts['all'] > 0)
@@ -32,14 +34,26 @@
         @endif
     </div>
 
-    @if($tab === 'system')
-        {{-- System Log Viewer --}}
+    @if($tab === 'system' && $showSystemLogs)
+        {{-- System Log Viewer (Daily Files) --}}
         <div class="rounded-2xl bg-slate-900 text-slate-100 p-4 sm:p-5 shadow-sm border border-slate-800 space-y-3">
-            <div class="flex items-center justify-between text-xs font-bold text-slate-400">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-bold text-slate-400">
                 <span class="inline-flex items-center gap-1.5">
                     <i class="ph-duotone ph-file-text text-base text-emerald-400"></i>
-                    storage/logs/laravel.log (120 baris terakhir, terbaru di atas)
+                    {{ $selectedLogFile ? "storage/logs/{$selectedLogFile} (150 baris terakhir)" : 'Belum ada file log harian' }}
                 </span>
+
+                @if(!empty($availableLogFiles))
+                    <form method="GET" class="flex items-center gap-2">
+                        <input type="hidden" name="tab" value="system">
+                        <select name="file" onchange="this.form.submit()"
+                            class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-100 outline-none focus:border-emerald-500">
+                            @foreach($availableLogFiles as $lf)
+                                <option value="{{ $lf }}" {{ $selectedLogFile === $lf ? 'selected' : '' }}>{{ $lf }}</option>
+                            @endforeach
+                        </select>
+                    </form>
+                @endif
             </div>
 
             @if(empty($systemLogLines))

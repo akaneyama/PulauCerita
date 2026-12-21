@@ -149,11 +149,18 @@
 </div>
 
 @push('scripts')
+@php
+    $leaderboardDataUrl = route('game.leaderboard.data', array_filter([
+        'material_id' => $materialId ?? null,
+        'stage_id' => $stageId,
+        'scope' => $scope,
+    ]));
+@endphp
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const body = document.getElementById('leaderboard-body');
     const updatedEl = document.getElementById('last-updated');
-    const url = @json(route('game.leaderboard.data', array_filter(['material_id' => $materialId ?? null, 'stage_id' => $stageId, 'scope' => $scope])));
+    const url = @json($leaderboardDataUrl);
 
     async function refreshBoard() {
         try {

@@ -9,7 +9,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
+<body class="min-h-screen bg-slate-50 text-slate-800 antialiased"
+    data-flash-success="{{ session('success') ?? '' }}"
+    data-flash-info="{{ session('info') ?? '' }}"
+    data-flash-error="{{ $errors->any() ? $errors->first() : '' }}">
     {{-- Mobile Sidebar Overlay Backdrop --}}
     <div id="sidebar-backdrop" class="fixed inset-0 z-40 hidden bg-slate-900/55 backdrop-blur-xs lg:hidden" aria-hidden="true"></div>
 

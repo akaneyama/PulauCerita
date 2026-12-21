@@ -1,6 +1,36 @@
 import '@phosphor-icons/web/duotone';
 import '@phosphor-icons/web/fill';
 import '@phosphor-icons/web/bold';
+import Swal from 'sweetalert2';
+
+// Themed SweetAlert2 helpers matching Pulau Cerita
+const PulauSwal = Swal.mixin({
+    customClass: {
+        popup: 'pc-swal-popup',
+        title: 'pc-swal-title',
+        confirmButton: 'rounded-xl px-5 py-2.5 text-sm font-extrabold text-white shadow cursor-pointer mx-1',
+        cancelButton: 'rounded-xl bg-slate-100 border border-slate-200 px-5 py-2.5 text-sm font-extrabold text-slate-700 hover:bg-slate-200 cursor-pointer mx-1',
+    },
+    buttonsStyling: false,
+});
+
+const Toast = Swal.mixin({
+    toast: true,
+    position: 'top-end',
+    showConfirmButton: false,
+    timer: 3200,
+    timerProgressBar: true,
+    customClass: {
+        popup: 'pc-swal-toast',
+    },
+    didOpen: (toast) => {
+        toast.addEventListener('mouseenter', Swal.stopTimer);
+        toast.addEventListener('mouseleave', Swal.resumeTimer);
+    },
+});
+
+window.Swal = PulauSwal;
+window.Toast = Toast;
 
 // Cheerful Web Audio SFX Engine (works 100% offline)
 const GameSFX = {
@@ -122,10 +152,70 @@ document.addEventListener('DOMContentLoaded', () => {
         el.addEventListener('click', (e) => {
             e.preventDefault();
             GameSFX.locked();
+            Toast.fire({
+                icon: 'info',
+                title: 'Selesaikan stage sebelumnya dulu ya!',
+            });
         });
     });
 
     if (document.body.dataset.playFanfare === '1') {
         setTimeout(() => GameSFX.fanfare(), 250);
     }
+
+    // Automatically show SweetAlert2 toast for Laravel flash messages
+    if (document.body.dataset.flashSuccess) {
+        Toast.fire({ icon: 'success', title: document.body.dataset.flashSuccess });
+    }
+    if (document.body.dataset.flashInfo) {
+        Toast.fire({ icon: 'info', title: document.body.dataset.flashInfo });
+    }
+    if (document.body.dataset.flashError) {
+        Toast.fire({ icon: 'error', title: document.body.dataset.flashError });
+    }
+
+    // Globally upgrade native form onsubmit="return confirm('...')" into SweetAlert2
+    document.querySelectorAll('form[onsubmit]').forEach((form) => {
+        const raw = form.getAttribute('onsubmit') || '';
+        const match = raw.match(/confirm\((['"])([\s\S]*?)\1\)/);
+        if (!match) return;
+
+        const message = match[2];
+        form.removeAttribute('onsubmit');
+        form.addEventListener('submit', (e) => {
+            if (form.dataset.swalConfirmed === '1') {
+                return;
+            }
+            e.preventDefault();
+
+            const lower = message.toLowerCase();
+            const isDanger = lower.includes('hapus') || lower.includes('bersihkan') || lower.includes('keluar') || lower.includes('nonaktifkan');
+            const confirmText = lower.includes('hapus')
+                ? 'Ya, Hapus'
+                : (lower.includes('keluar')
+                    ? 'Ya, Keluar'
+                    : (lower.includes('bersihkan') ? 'Ya, Bersihkan' : 'Ya, Lanjutkan'));
+
+            PulauSwal.fire({
+                title: isDanger ? 'Konfirmasi Tindakan' : 'Sudah Yakin?',
+                text: message,
+                icon: isDanger ? 'warning' : 'question',
+                showCancelButton: true,
+                confirmButtonText: confirmText,
+                cancelButtonText: 'Batal',
+                reverseButtons: true,
+                customClass: {
+                    popup: 'pc-swal-popup',
+                    title: 'pc-swal-title',
+                    confirmButton: `rounded-xl px-5 py-2.5 text-sm font-extrabold text-white shadow cursor-pointer mx-1 ${isDanger ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700'}`,
+                    cancelButton: 'rounded-xl bg-slate-100 border border-slate-200 px-5 py-2.5 text-sm font-extrabold text-slate-700 hover:bg-slate-200 cursor-pointer mx-1',
+                },
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.dataset.swalConfirmed = '1';
+                    form.submit();
+                }
+            });
+        });
+    });
 });

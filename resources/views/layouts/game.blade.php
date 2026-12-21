@@ -12,7 +12,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="relative min-h-screen bg-gradient-to-b from-sky-300 via-sky-100 to-emerald-100 text-slate-800 antialiased overflow-x-hidden" @yield('body_attrs') data-sound-disabled="{{ $appSettings['allow_sound'] ? '0' : '1' }}">
+<body class="relative min-h-screen bg-gradient-to-b from-sky-300 via-sky-100 to-emerald-100 text-slate-800 antialiased overflow-x-hidden" @yield('body_attrs')
+    data-sound-disabled="{{ $appSettings['allow_sound'] ? '0' : '1' }}"
+    data-flash-success="{{ session('success') ?? '' }}"
+    data-flash-info="{{ session('info') ?? '' }}"
+    data-flash-error="{{ $errors->any() ? $errors->first() : '' }}">
     {{-- Optional Illustrated Full-Page Background Layer --}}
     @yield('background_layer')
 

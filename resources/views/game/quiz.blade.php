@@ -271,14 +271,38 @@ document.addEventListener('DOMContentLoaded', () => {
         radio.addEventListener('change', updateStatus);
     });
 
-    document.getElementById('quiz-form').addEventListener('submit', (e) => {
+    const quizForm = document.getElementById('quiz-form');
+    quizForm.addEventListener('submit', (e) => {
+        if (quizForm.dataset.swalConfirmed === '1') {
+            return;
+        }
         const unanswered = slides.filter((_, i) => !isAnswered(i)).length;
-        if (unanswered > 0) {
-            const ok = confirm(`Masih ada ${unanswered} soal yang belum dijawab. Tetap kirim jawaban dan lihat pembahasan sekarang?`);
-            if (!ok) {
-                e.preventDefault();
-                return;
-            }
+        if (unanswered > 0 && window.Swal) {
+            e.preventDefault();
+            window.Swal.fire({
+                title: 'Ada Soal Belum Dijawab',
+                text: `Masih ada ${unanswered} soal yang belum kamu jawab. Tetap kirim sekarang dan lihat pembahasan?`,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Kirim Sekarang',
+                cancelButtonText: 'Cek Lagi',
+                reverseButtons: true,
+                customClass: {
+                    popup: 'pc-swal-popup',
+                    title: 'pc-swal-title',
+                    confirmButton: 'rounded-xl bg-emerald-600 hover:bg-emerald-700 px-5 py-2.5 text-sm font-extrabold text-white shadow cursor-pointer mx-1',
+                    cancelButton: 'rounded-xl bg-slate-100 border border-slate-200 px-5 py-2.5 text-sm font-extrabold text-slate-700 hover:bg-slate-200 cursor-pointer mx-1',
+                },
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    clearInterval(timerInterval);
+                    durationInput.value = String(Math.max(1, elapsedSeconds));
+                    if (window.GameSFX) GameSFX.star();
+                    quizForm.dataset.swalConfirmed = '1';
+                    quizForm.submit();
+                }
+            });
+            return;
         }
         clearInterval(timerInterval);
         durationInput.value = String(Math.max(1, elapsedSeconds));
